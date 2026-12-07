@@ -341,17 +341,6 @@ body {
   display: none;
 }
 
-.xp-window.is-entering {
-  animation: none;
-  opacity: 0.01;
-  pointer-events: none;
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(0.7);
-  z-index: 20;
-}
-
 @keyframes cardPopIn {
   0% {
     opacity: 0;
@@ -868,44 +857,17 @@ body {
   box-shadow: inset 0 0 0 1px #67a4ff;
 }
 
-/* Retro Windows Media Player Mini-Embed */
-.wmp-panel {
+/* Retro Winamp Local MP3 Player */
+.winamp-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 8px;
-  background: #dedbd0;
-  border: 2px solid;
-  border-color: var(--xp-border-shadow) var(--xp-border-light) var(--xp-border-light) var(--xp-border-shadow);
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.wmp-player-slot {
-  width: min(100%, 260px);
-  aspect-ratio: 16 / 9;
-  background: #000000;
-  border: 2px inset #808080;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.wmp-iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  display: block;
-}
-
-.wmp-side {
-  flex: 1 1 200px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.wmp-screen {
+.winamp-screen {
+  flex: 1 1 220px;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -916,15 +878,15 @@ body {
   font-family: "VT323", "Courier New", monospace;
   font-size: 1.08rem;
   line-height: 1.15;
-  padding: 5px 10px;
+  padding: 4px 10px;
 }
 
-.wmp-eq {
+.winamp-eq {
   flex-shrink: 0;
   display: inline-block;
 }
 
-.wmp-eq.is-playing {
+.winamp-eq.is-playing {
   animation: eqBounce 0.65s ease-in-out infinite;
 }
 
@@ -937,22 +899,22 @@ body {
   }
 }
 
-.wmp-title {
+.winamp-title {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   text-shadow: 0 0 6px rgba(57, 255, 20, 0.55);
 }
 
-.wmp-controls {
+.winamp-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
-.wmp-btn {
-  padding: 4px 9px;
+.winamp-btn {
+  padding: 4px 8px;
   font-size: 0.78rem;
 }
 
@@ -980,7 +942,7 @@ body {
   .env-sparkle,
   .stage-bling,
   .marquee-track,
-  .wmp-eq.is-playing,
+  .winamp-eq.is-playing,
   .wa-char {
     animation: none !important;
   }
