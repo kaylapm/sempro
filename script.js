@@ -1,6 +1,7 @@
 (() => {
   const MESSAGE = "Semangat Sempro Teman Teman Ku";
   const STYLES = ["rainbow", "fire3d", "blue3d", "purple", "chrome"];
+  const YT_VIDEO_IDS = ["TpmcU1jMfiw", "RGqZRGQW3d4"];
 
   const envelopeWrapper = document.getElementById("envelope-wrapper");
   const envelopeEl = document.getElementById("envelope");
@@ -11,6 +12,10 @@
   const styleTiles = document.querySelectorAll(".wa-tile");
   const effectButtons = document.querySelectorAll(".effect-btn");
   const bgSparkles = document.getElementById("bg-sparkles");
+  const musicEq = document.getElementById("music-eq");
+  const musicStatus = document.getElementById("music-status");
+  const musicToggleBtn = document.getElementById("music-toggle-btn");
+  const musicMuteBtn = document.getElementById("music-mute-btn");
   const canvas = document.getElementById("confetti-canvas");
   const ctx = canvas.getContext("2d");
 
@@ -19,6 +24,12 @@
   let currentEffect = "wave";
   let particles = [];
   let animationFrameId = null;
+  let ytPlayer = null;
+  let ytReady = false;
+  let pendingPlay = false;
+  let isMusicPlaying = false;
+  let isMuted = false;
+  let videoIdx = 0;
 
   /**
    * Populate WordArt DOM per word and per character so waves move smoothly
@@ -77,34 +88,158 @@
   }
 
   /**
-   * Play a gentle nostalgic synth arpeggio when opening the envelope.
+   * Initialize YouTube IFrame Player API without race conditions.
    */
-  function playRetroFanfare() {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
+  function updateMusicUI(playing, statusText) {
+    isMusicPlaying = playing;
+    musicEq.classList.toggle("is-playing", playing);
+    musicToggleBtn.textContent = playing ? "⏸ Pause" : "▶ Putar";
+    if (statusText) {
+      musicStatus.textContent = statusText;
+    }
+  }
 
-      const audioCtx = new AudioCtx();
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      const now = audioCtx.currentTime;
+  function initYouTubePlayer() {
+    window.onYouTubeIframeAPIReady = () => {
+      const playerVars = {
+        autoplay: 0,
+        controls: 0,
+        disablekb: 1,
+        fs: 0,
+        loop: 1,
+        playlist: YT_VIDEO_IDS[0],
+        playsinline: 1,
+        rel: 0,
+        modestbranding: 1,
+      };
 
-      notes.forEach((freq, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+      if (window.location.protocol.startsWith("http")) {
+        playerVars.origin = window.location.origin;
+      }
 
-        gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.08 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.28);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + idx * 0.08);
-        osc.stop(now + idx * 0.08 + 0.3);
+      ytPlayer = new window.YT.Player("yt-player", {
+        width: "200",
+        height: "200",
+        videoId: YT_VIDEO_IDS[0],
+        playerVars,
+        events: {
+          onReady: () => {
+            ytReady = true;
+            if (pendingPlay && isOpened) {
+              startSong();
+            }
+          },
+          onStateChange: (event) => {
+            if (!window.YT || !window.YT.PlayerState) return;
+            if (event.data === window.YT.PlayerState.PLAYING) {
+              updateMusicUI(true, "Now Playing: DJ Tante Culik Aku Dong 🔊");
+            } else if (event.data === window.YT.PlayerState.PAUSED) {
+              updateMusicUI(false, "Paused: DJ Tante Culik Aku Dong");
+            } else if (event.data === window.YT.PlayerState.ENDED) {
+              try {
+                ytPlayer.seekTo(0, true);
+                ytPlayer.playVideo();
+              } catch {
+                // Ignore seek/play errors on teardown.
+              }
+            }
+          },
+          onError: () => {
+            if (videoIdx + 1 < YT_VIDEO_IDS.length && ytPlayer) {
+              videoIdx += 1;
+              const fallbackId = YT_VIDEO_IDS[videoIdx];
+              try {
+                if (isOpened) {
+                  ytPlayer.loadVideoById(fallbackId);
+                } else {
+                  ytPlayer.cueVideoById(fallbackId);
+                }
+              } catch {
+                updateMusicUI(false, "Lagu tidak dapat diputar (cek koneksi)");
+              }
+            } else {
+              updateMusicUI(false, "Lagu tidak dapat diputar (cek koneksi)");
+            }
+          },
+        },
       });
+    };
+
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+  }
+
+  function startSong() {
+    if (!ytReady || !ytPlayer) {
+      pendingPlay = true;
+      musicStatus.textContent = "Memuat lagu DJ Tante Culik Aku Dong...";
+      return;
+    }
+
+    pendingPlay = false;
+    try {
+      if (isMuted) {
+        ytPlayer.mute();
+      } else {
+        ytPlayer.unMute();
+      }
+      ytPlayer.setVolume(85);
+      ytPlayer.seekTo(0, true);
+      ytPlayer.playVideo();
     } catch {
-      // Ignore audio errors if blocked by browser policy.
+      updateMusicUI(false, "Klik ▶ Putar untuk memutar lagu");
+    }
+  }
+
+  function stopSong() {
+    pendingPlay = false;
+    if (ytReady && ytPlayer) {
+      try {
+        ytPlayer.pauseVideo();
+        ytPlayer.seekTo(0, true);
+      } catch {
+        // Ignore pause/seek errors.
+      }
+    }
+    updateMusicUI(false, "Paused: DJ Tante Culik Aku Dong");
+  }
+
+  function toggleSong() {
+    if (!ytReady || !ytPlayer) {
+      startSong();
+      return;
+    }
+
+    try {
+      if (isMusicPlaying) {
+        ytPlayer.pauseVideo();
+      } else {
+        if (isMuted) {
+          ytPlayer.mute();
+        } else {
+          ytPlayer.unMute();
+        }
+        ytPlayer.playVideo();
+      }
+    } catch {
+      // Ignore toggle errors.
+    }
+  }
+
+  function toggleMute() {
+    isMuted = !isMuted;
+    musicMuteBtn.textContent = isMuted ? "🔇" : "🔊";
+    if (ytReady && ytPlayer) {
+      try {
+        if (isMuted) {
+          ytPlayer.mute();
+        } else {
+          ytPlayer.unMute();
+        }
+      } catch {
+        // Ignore mute errors.
+      }
     }
   }
 
@@ -210,7 +345,7 @@
     if (isOpened) return;
     isOpened = true;
 
-    playRetroFanfare();
+    startSong();
     envelopeEl.classList.add("is-opening");
 
     window.setTimeout(() => {
@@ -225,6 +360,7 @@
     if (!isOpened) return;
     isOpened = false;
 
+    stopSong();
     letterCard.classList.add("is-hidden");
     letterCard.hidden = true;
     envelopeEl.classList.remove("is-opening");
@@ -243,6 +379,8 @@
 
   closeBtn.addEventListener("click", closeEnvelope);
   foldBtn.addEventListener("click", closeEnvelope);
+  musicToggleBtn.addEventListener("click", toggleSong);
+  musicMuteBtn.addEventListener("click", toggleMute);
 
   wordartEl.addEventListener("click", () => {
     const nextIndex = (currentStyleIndex + 1) % STYLES.length;
@@ -268,4 +406,5 @@
   createBackgroundSparkles();
   setWordArtStyle(STYLES[0]);
   setWordArtEffect(currentEffect);
+  initYouTubePlayer();
 })();

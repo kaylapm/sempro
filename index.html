@@ -89,6 +89,18 @@
           </div>
         </div>
 
+        <!-- Retro Winamp-style Music Bar -->
+        <div class="winamp-bar" aria-label="Pemutar lagu">
+          <div class="winamp-screen">
+            <span class="winamp-eq" id="music-eq" aria-hidden="true">🎵</span>
+            <span class="winamp-title" id="music-status">Now Playing: DJ Tante Culik Aku Dong (TikTok Remix)</span>
+          </div>
+          <div class="winamp-controls">
+            <button type="button" id="music-toggle-btn" class="xp-btn winamp-btn">⏸ Pause</button>
+            <button type="button" id="music-mute-btn" class="xp-btn winamp-btn" aria-label="Mute atau Unmute lagu">🔊</button>
+          </div>
+        </div>
+
         <!-- Centerpiece WordArt Stage -->
         <div class="wordart-stage">
           <span class="stage-bling b1" aria-hidden="true">✨</span>
@@ -145,6 +157,10 @@
       </div>
     </section>
   </main>
+
+  <div id="yt-player-host" class="yt-player-host" aria-hidden="true">
+    <div id="yt-player"></div>
+  </div>
 
   <script src="./script.js"></script>
 </body>
