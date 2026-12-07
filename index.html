@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Semangat Sempro!! ✨💌</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,700;1,700&family=Fredoka:wght@700&family=VT323&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="bg-sparkles" aria-hidden="true"></div>
+
+  <main class="stage">
+    <!-- Closed Envelope (only element visible on initial load) -->
+    <section id="envelope-wrapper" class="envelope-wrapper" aria-label="Amplop ucapan semangat sempro">
+      <div
+        id="envelope"
+        class="envelope"
+        role="button"
+        tabindex="0"
+        aria-label="Buka amplop semangat sempro"
+      >
+        <div class="envelope-back"></div>
+        <div class="envelope-letter-peek" aria-hidden="true">
+          <div class="peek-bar"></div>
+          <div class="peek-lines">
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+        <div class="envelope-front">
+          <div class="envelope-fold-left"></div>
+          <div class="envelope-fold-right"></div>
+          <div class="envelope-fold-bottom"></div>
+        </div>
+        <div class="envelope-flap"></div>
+
+        <div class="wax-seal" aria-hidden="true">
+          <span class="seal-heart">💌</span>
+          <span class="seal-label">BUKA!!</span>
+        </div>
+
+        <span class="env-sparkle s1" aria-hidden="true">✦</span>
+        <span class="env-sparkle s2" aria-hidden="true">★</span>
+        <span class="env-sparkle s3" aria-hidden="true">✧</span>
+        <span class="env-sparkle s4" aria-hidden="true">✿</span>
+      </div>
+    </section>
+
+    <!-- Opened Retro Windows XP / WordArt Letter Card -->
+    <section
+      id="letter-card"
+      class="xp-window is-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="xp-window-title"
+      hidden
+    >
+      <header class="xp-titlebar">
+        <div class="xp-title-left">
+          <span class="xp-app-icon" aria-hidden="true">W</span>
+          <span id="xp-window-title" class="xp-title-text">WordArt - Semangat_Sempro.doc</span>
+        </div>
+        <button
+          id="close-btn"
+          class="xp-close-btn"
+          type="button"
+          aria-label="Tutup surat dan lipat amplop"
+          title="Tutup"
+        >
+          ✕
+        </button>
+      </header>
+
+      <div class="xp-body">
+        <!-- Nostalgic 2000s Alay Scrolling Marquee -->
+        <div class="alay-marquee" aria-hidden="true">
+          <div class="marquee-track">
+            <span>★·.·´¯`·.·★ s3m4nG4t s3mPr0!! L4nC4r j4y4!! 4cC t4nP4 r3v1s1!! ★·.·´¯`·.·★</span>
+            <span>✧･ﾟ: *✧･ﾟ:* SEMANGAT SEMPRO TEMAN TEMAN KU!! BISMILLAH LANCAR JAYA!! *:･ﾟ✧*:･ﾟ✧</span>
+            <span>★·.·´¯`·.·★ s3m4nG4t s3mPr0!! L4nC4r j4y4!! 4cC t4nP4 r3v1s1!! ★·.·´¯`·.·★</span>
+            <span>✧･ﾟ: *✧･ﾟ:* SEMANGAT SEMPRO TEMAN TEMAN KU!! BISMILLAH LANCAR JAYA!! *:･ﾟ✧*:･ﾟ✧</span>
+          </div>
+        </div>
+
+        <!-- Centerpiece WordArt Stage -->
+        <div class="wordart-stage">
+          <span class="stage-bling b1" aria-hidden="true">✨</span>
+          <span class="stage-bling b2" aria-hidden="true">⭐</span>
+          <span class="stage-bling b3" aria-hidden="true">🌈</span>
+          <span class="stage-bling b4" aria-hidden="true">💖</span>
+
+          <h1
+            id="wordart-text"
+            class="wordart style-rainbow effect-wave"
+            aria-label="Semangat Sempro Teman Teman Ku"
+            title="Klik teks WordArt untuk ganti gaya!"
+          ></h1>
+
+          <p class="alay-subnote">~*~ Klik tulisannya atau pilih WordArt Gallery di bawah ~*~</p>
+        </div>
+
+        <!-- Compact Classic WordArt Gallery Controls -->
+        <div class="xp-gallery-panel">
+          <div class="gallery-group">
+            <div class="gallery-label">WordArt Gallery:</div>
+            <div class="style-grid" role="group" aria-label="Pilih gaya WordArt">
+              <button type="button" class="wa-tile active" data-style="rainbow" title="Rainbow 2003">
+                <span class="tile-preview preview-rainbow">WordArt</span>
+              </button>
+              <button type="button" class="wa-tile" data-style="fire3d" title="3D Orange Gold">
+                <span class="tile-preview preview-fire3d">WordArt</span>
+              </button>
+              <button type="button" class="wa-tile" data-style="blue3d" title="3D Blue Bubble">
+                <span class="tile-preview preview-blue3d">WordArt</span>
+              </button>
+              <button type="button" class="wa-tile" data-style="purple" title="Purple Skewed">
+                <span class="tile-preview preview-purple">WordArt</span>
+              </button>
+              <button type="button" class="wa-tile" data-style="chrome" title="Chrome Metallic 3D">
+                <span class="tile-preview preview-chrome">WordArt</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="gallery-footer">
+            <div class="effect-group" role="group" aria-label="Pilih efek animasi">
+              <span class="gallery-label-inline">Efek:</span>
+              <button type="button" class="xp-btn effect-btn active" data-effect="wave">🌊 Wave</button>
+              <button type="button" class="xp-btn effect-btn" data-effect="bounce">⚡ Alay Bounce</button>
+              <button type="button" class="xp-btn effect-btn" data-effect="disco">🪩 Disco</button>
+            </div>
+
+            <button type="button" id="fold-btn" class="xp-btn xp-btn-ok">
+              💌 Tutup Amplop
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./script.js"></script>
+</body>
+</html>
