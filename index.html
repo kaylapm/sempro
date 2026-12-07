@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,700;1,700&family=Fredoka:wght@700&family=VT323&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./style.css?v=5" />
+  <link rel="stylesheet" href="./style.css?v=6" />
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -89,16 +89,13 @@
           </div>
         </div>
 
-        <!-- Retro Winamp Synth Player -->
-        <div class="winamp-bar" aria-label="Pemutar musik retro">
+        <!-- Retro Winamp MP3 Player -->
+        <div class="winamp-bar" aria-label="Pemutar musik">
           <div class="winamp-screen">
             <span class="winamp-eq" id="music-eq" aria-hidden="true">🎵</span>
-            <span class="winamp-title" id="music-status">Now Playing: Remix 1 — Jedag Jedug Alay</span>
+            <span class="winamp-title" id="music-status">Now Playing: DJ Tante Culik Aku Dong</span>
           </div>
           <div class="winamp-controls">
-            <button type="button" class="xp-btn winamp-btn track-btn active" data-track="remix1">Remix 1</button>
-            <button type="button" class="xp-btn winamp-btn track-btn" data-track="remix2">Remix 2</button>
-            <button type="button" class="xp-btn winamp-btn track-btn" data-track="funkot">Funkot</button>
             <button type="button" id="music-toggle-btn" class="xp-btn winamp-btn">⏸ Pause</button>
             <button type="button" id="music-mute-btn" class="xp-btn winamp-btn" aria-label="Mute atau Unmute lagu">🔊</button>
           </div>
@@ -161,6 +158,8 @@
     </section>
   </main>
 
-  <script src="./script.js?v=5"></script>
+  <audio id="bg-audio" src="./tante.mp3" preload="auto" loop></audio>
+
+  <script src="./script.js?v=6"></script>
 </body>
 </html>
