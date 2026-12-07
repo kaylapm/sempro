@@ -1,7 +1,11 @@
 (() => {
   const MESSAGE = "Semangat Sempro Teman Teman Ku";
   const STYLES = ["rainbow", "fire3d", "blue3d", "purple", "chrome"];
-  const YT_VIDEO_IDS = ["TpmcU1jMfiw", "RGqZRGQW3d4"];
+  const TRACKS = [
+    { id: "TpmcU1jMfiw", label: "DJ Sudah Terbiasa Tante Remix (TikTok)" },
+    { id: "RGqZRGQW3d4", label: "DJ Tante Culik Aku Dong (Bootleg)" },
+    { id: "Jyl_gdta4oA", label: "Funkot Tante Culik Aku Dong" },
+  ];
 
   const envelopeWrapper = document.getElementById("envelope-wrapper");
   const envelopeEl = document.getElementById("envelope");
@@ -12,10 +16,11 @@
   const styleTiles = document.querySelectorAll(".wa-tile");
   const effectButtons = document.querySelectorAll(".effect-btn");
   const bgSparkles = document.getElementById("bg-sparkles");
+  const wmpPlayerSlot = document.getElementById("wmp-player-slot");
   const musicEq = document.getElementById("music-eq");
   const musicStatus = document.getElementById("music-status");
-  const musicToggleBtn = document.getElementById("music-toggle-btn");
-  const musicMuteBtn = document.getElementById("music-mute-btn");
+  const musicStopBtn = document.getElementById("music-stop-btn");
+  const trackButtons = document.querySelectorAll(".track-btn");
   const canvas = document.getElementById("confetti-canvas");
   const ctx = canvas.getContext("2d");
 
@@ -24,12 +29,8 @@
   let currentEffect = "wave";
   let particles = [];
   let animationFrameId = null;
-  let ytPlayer = null;
-  let ytReady = false;
-  let pendingPlay = false;
+  let currentVideoId = TRACKS[0].id;
   let isMusicPlaying = false;
-  let isMuted = false;
-  let videoIdx = 0;
 
   /**
    * Populate WordArt DOM per word and per character so waves move smoothly
@@ -88,159 +89,37 @@
   }
 
   /**
-   * Initialize YouTube IFrame Player API without race conditions.
+   * Mount a visible retro Windows Media Player YouTube embed synchronously
+   * inside the user's click gesture so autoplay with sound works reliably.
    */
-  function updateMusicUI(playing, statusText) {
-    isMusicPlaying = playing;
-    musicEq.classList.toggle("is-playing", playing);
-    musicToggleBtn.textContent = playing ? "⏸ Pause" : "▶ Putar";
-    if (statusText) {
-      musicStatus.textContent = statusText;
-    }
-  }
+  function mountTrack(videoId, autoplay = true) {
+    const track = TRACKS.find((item) => item.id === videoId) || TRACKS[0];
+    currentVideoId = track.id;
+    isMusicPlaying = true;
 
-  function initYouTubePlayer() {
-    window.onYouTubeIframeAPIReady = () => {
-      const playerVars = {
-        autoplay: 0,
-        controls: 0,
-        disablekb: 1,
-        fs: 0,
-        loop: 1,
-        playlist: YT_VIDEO_IDS[0],
-        playsinline: 1,
-        rel: 0,
-        modestbranding: 1,
-      };
+    musicEq.classList.add("is-playing");
+    musicStatus.textContent = `▶ Now Playing: ${track.label}`;
+    musicStopBtn.textContent = "⏹ Stop";
+    trackButtons.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.video === track.id);
+    });
 
-      if (window.location.protocol.startsWith("http")) {
-        playerVars.origin = window.location.origin;
-      }
-
-      ytPlayer = new window.YT.Player("yt-player", {
-        width: "200",
-        height: "200",
-        videoId: YT_VIDEO_IDS[0],
-        playerVars,
-        events: {
-          onReady: () => {
-            ytReady = true;
-            if (pendingPlay && isOpened) {
-              startSong();
-            }
-          },
-          onStateChange: (event) => {
-            if (!window.YT || !window.YT.PlayerState) return;
-            if (event.data === window.YT.PlayerState.PLAYING) {
-              updateMusicUI(true, "Now Playing: DJ Tante Culik Aku Dong 🔊");
-            } else if (event.data === window.YT.PlayerState.PAUSED) {
-              updateMusicUI(false, "Paused: DJ Tante Culik Aku Dong");
-            } else if (event.data === window.YT.PlayerState.ENDED) {
-              try {
-                ytPlayer.seekTo(0, true);
-                ytPlayer.playVideo();
-              } catch {
-                // Ignore seek/play errors on teardown.
-              }
-            }
-          },
-          onError: () => {
-            if (videoIdx + 1 < YT_VIDEO_IDS.length && ytPlayer) {
-              videoIdx += 1;
-              const fallbackId = YT_VIDEO_IDS[videoIdx];
-              try {
-                if (isOpened) {
-                  ytPlayer.loadVideoById(fallbackId);
-                } else {
-                  ytPlayer.cueVideoById(fallbackId);
-                }
-              } catch {
-                updateMusicUI(false, "Lagu tidak dapat diputar (cek koneksi)");
-              }
-            } else {
-              updateMusicUI(false, "Lagu tidak dapat diputar (cek koneksi)");
-            }
-          },
-        },
-      });
-    };
-
-    const tag = document.createElement("script");
-    tag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(tag);
-  }
-
-  function startSong() {
-    if (!ytReady || !ytPlayer) {
-      pendingPlay = true;
-      musicStatus.textContent = "Memuat lagu DJ Tante Culik Aku Dong...";
-      return;
-    }
-
-    pendingPlay = false;
-    try {
-      if (isMuted) {
-        ytPlayer.mute();
-      } else {
-        ytPlayer.unMute();
-      }
-      ytPlayer.setVolume(85);
-      ytPlayer.seekTo(0, true);
-      ytPlayer.playVideo();
-    } catch {
-      updateMusicUI(false, "Klik ▶ Putar untuk memutar lagu");
-    }
+    wmpPlayerSlot.textContent = "";
+    const iframe = document.createElement("iframe");
+    iframe.className = "wmp-iframe";
+    iframe.title = track.label;
+    iframe.src = `https://www.youtube.com/embed/${track.id}?autoplay=${autoplay ? 1 : 0}&playsinline=1&rel=0&loop=1&playlist=${track.id}`;
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    wmpPlayerSlot.appendChild(iframe);
   }
 
   function stopSong() {
-    pendingPlay = false;
-    if (ytReady && ytPlayer) {
-      try {
-        ytPlayer.pauseVideo();
-        ytPlayer.seekTo(0, true);
-      } catch {
-        // Ignore pause/seek errors.
-      }
-    }
-    updateMusicUI(false, "Paused: DJ Tante Culik Aku Dong");
-  }
-
-  function toggleSong() {
-    if (!ytReady || !ytPlayer) {
-      startSong();
-      return;
-    }
-
-    try {
-      if (isMusicPlaying) {
-        ytPlayer.pauseVideo();
-      } else {
-        if (isMuted) {
-          ytPlayer.mute();
-        } else {
-          ytPlayer.unMute();
-        }
-        ytPlayer.playVideo();
-      }
-    } catch {
-      // Ignore toggle errors.
-    }
-  }
-
-  function toggleMute() {
-    isMuted = !isMuted;
-    musicMuteBtn.textContent = isMuted ? "🔇" : "🔊";
-    if (ytReady && ytPlayer) {
-      try {
-        if (isMuted) {
-          ytPlayer.mute();
-        } else {
-          ytPlayer.unMute();
-        }
-      } catch {
-        // Ignore mute errors.
-      }
-    }
+    wmpPlayerSlot.textContent = "";
+    isMusicPlaying = false;
+    musicEq.classList.remove("is-playing");
+    musicStatus.textContent = "⏹ Lagu dihentikan — klik ▶ Putar";
+    musicStopBtn.textContent = "▶ Putar";
   }
 
   /**
@@ -345,15 +224,18 @@
     if (isOpened) return;
     isOpened = true;
 
-    startSong();
     envelopeEl.classList.add("is-opening");
+    letterCard.hidden = false;
+    letterCard.classList.remove("is-hidden");
+    letterCard.classList.add("is-entering");
+    mountTrack(currentVideoId, true);
 
     window.setTimeout(() => {
-      launchConfetti();
+      if (!isOpened) return;
       envelopeWrapper.classList.add("is-hidden");
-      letterCard.hidden = false;
-      letterCard.classList.remove("is-hidden");
-    }, 520);
+      letterCard.classList.remove("is-entering");
+      launchConfetti();
+    }, 420);
   }
 
   function closeEnvelope() {
@@ -361,6 +243,7 @@
     isOpened = false;
 
     stopSong();
+    letterCard.classList.remove("is-entering");
     letterCard.classList.add("is-hidden");
     letterCard.hidden = true;
     envelopeEl.classList.remove("is-opening");
@@ -379,8 +262,18 @@
 
   closeBtn.addEventListener("click", closeEnvelope);
   foldBtn.addEventListener("click", closeEnvelope);
-  musicToggleBtn.addEventListener("click", toggleSong);
-  musicMuteBtn.addEventListener("click", toggleMute);
+  musicStopBtn.addEventListener("click", () => {
+    if (isMusicPlaying) {
+      stopSong();
+    } else {
+      mountTrack(currentVideoId, true);
+    }
+  });
+  trackButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      mountTrack(btn.dataset.video, true);
+    });
+  });
 
   wordartEl.addEventListener("click", () => {
     const nextIndex = (currentStyleIndex + 1) % STYLES.length;
@@ -406,5 +299,4 @@
   createBackgroundSparkles();
   setWordArtStyle(STYLES[0]);
   setWordArtEffect(currentEffect);
-  initYouTubePlayer();
 })();

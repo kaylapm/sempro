@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,700;1,700&family=Fredoka:wght@700&family=VT323&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=3" />
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -89,15 +89,20 @@
           </div>
         </div>
 
-        <!-- Retro Winamp-style Music Bar -->
-        <div class="winamp-bar" aria-label="Pemutar lagu">
-          <div class="winamp-screen">
-            <span class="winamp-eq" id="music-eq" aria-hidden="true">🎵</span>
-            <span class="winamp-title" id="music-status">Now Playing: DJ Tante Culik Aku Dong (TikTok Remix)</span>
-          </div>
-          <div class="winamp-controls">
-            <button type="button" id="music-toggle-btn" class="xp-btn winamp-btn">⏸ Pause</button>
-            <button type="button" id="music-mute-btn" class="xp-btn winamp-btn" aria-label="Mute atau Unmute lagu">🔊</button>
+        <!-- Retro Windows Media Player Mini-Embed -->
+        <div id="wmp-panel" class="wmp-panel" aria-label="Pemutar lagu">
+          <div id="wmp-player-slot" class="wmp-player-slot"></div>
+          <div class="wmp-side">
+            <div class="wmp-screen">
+              <span class="wmp-eq" id="music-eq" aria-hidden="true">🎵</span>
+              <span class="wmp-title" id="music-status">▶ Now Playing: DJ Sudah Terbiasa Tante Remix</span>
+            </div>
+            <div class="wmp-controls">
+              <button type="button" class="xp-btn wmp-btn track-btn active" data-video="TpmcU1jMfiw">Remix 1</button>
+              <button type="button" class="xp-btn wmp-btn track-btn" data-video="RGqZRGQW3d4">Remix 2</button>
+              <button type="button" class="xp-btn wmp-btn track-btn" data-video="Jyl_gdta4oA">Funkot</button>
+              <button type="button" id="music-stop-btn" class="xp-btn wmp-btn">⏹ Stop</button>
+            </div>
           </div>
         </div>
 
@@ -158,10 +163,6 @@
     </section>
   </main>
 
-  <div id="yt-player-host" class="yt-player-host" aria-hidden="true">
-    <div id="yt-player"></div>
-  </div>
-
-  <script src="./script.js"></script>
+  <script src="./script.js?v=3"></script>
 </body>
 </html>
